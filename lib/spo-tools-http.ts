@@ -91,6 +91,31 @@ async function waitUntilHealthy(baseUrl: string): Promise<boolean> {
 }
 
 /**
+ * Check whether spo-tools is currently warm or still waking, without
+ * triggering a wake. Used by the UI's in-flight status poller.
+ */
+export async function getSpoToolsStatus(): Promise<"awake" | "waking"> {
+  const baseUrl = getSpoToolsBaseUrl();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4_000);
+  try {
+    const response = await fetch(`${baseUrl}/health`, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (response.ok) {
+      return "awake";
+    }
+    return "waking";
+  } catch {
+    return "waking";
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
  * Fetch a path on spo-tools, transparently waking a sleeping SnapDeploy free
  * container and retrying once it is healthy.
  */

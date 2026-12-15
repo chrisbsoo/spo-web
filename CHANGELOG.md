@@ -7,7 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), versioning foll
 ### Added
 - Free-tier cold start notice: an amber banner on the build page and the drift
   panel explaining that `spo-tools` sleeps after 15 minutes idle and can take
-  up to ~90 seconds to wake, plus an in-flight hint under the run button.
+  up to ~90 seconds to wake.
+- In-flight request timer on both the optimisation and drift-check flows:
+  elapsed seconds, a wake-progress estimate against the ~90s window, and live
+  backend state polled from `/api/backend/status` (which checks `spo-tools`
+  `/health`).
 - README section documenting cold vs warm latencies.
 
 ### Changed

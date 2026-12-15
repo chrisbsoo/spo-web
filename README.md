@@ -94,7 +94,8 @@ Because `spo-web` proxies `/optimize` and the drift check through that service,
 the first action after a quiet period can appear to hang. This is expected
 behaviour on the free tier, not an outage:
 
-- The UI shows an amber **Free-tier cold start** notice (`app/components/ColdStartNotice.tsx`) on the build page and the drift panel, plus a hint under the button while a request is in flight.
+- The UI shows an amber **Free-tier cold start** notice (`app/components/ColdStartNotice.tsx`) on the build page and the drift panel.
+- While an optimization or drift check is in flight, `app/components/RequestTimer.tsx` shows live elapsed time and a wake-progress estimate against the ~90s window. It polls `/api/backend/status`, which checks `spo-tools`' `/health` via `getSpoToolsStatus`, so the UI switches from "waking" to "awake" as soon as the container actually responds (SnapDeploy exposes no finer progress than that, so the remaining-time countdown is an estimate).
 - Requests from `spo-web` to `spo-tools` go through `lib/spo-tools-http.ts`, which detects SnapDeploy's 503 "Container is Sleeping" page, calls SnapDeploy's public wake endpoint, polls `/health`, and retries the original request so the user waits instead of seeing an error.
 - Client timeouts must stay above ~120s, or a legitimate wake-up will look like a failure.
 - Upgrading `spo-tools` to SnapDeploy's Always-On plan removes the sleep entirely; the notice should then be deleted.
