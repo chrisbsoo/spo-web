@@ -7,8 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), versioning foll
 ### Added
 - Free-tier cold start notice: an amber banner on the build page and the drift
   panel explaining that `spo-tools` sleeps after 15 minutes idle and can take
-  up to ~50 seconds to wake, plus an in-flight hint under the run button.
-- README section documenting measured cold (22s) vs warm (0.8s) latencies.
+  up to ~90 seconds to wake, plus an in-flight hint under the run button.
+- README section documenting cold vs warm latencies.
+
+### Changed
+- Migrated `spo-tools` hosting from Render (project removed) to SnapDeploy's
+  free Docker tier; `SPO_TOOLS_URL` now points at
+  `https://spo-tools.containers.snapdeploy.app`, and cold-start warnings were
+  updated from ~50s to ~90s to match SnapDeploy's wake time.
 
 ## [0.2.0] - 2026-08-31
 
