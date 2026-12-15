@@ -14,7 +14,9 @@ independently deployed service, [`spo-tools`](https://github.com/chrisbsoo/spo-t
 **v0.2.0, live.** Auth, build/save/view/delete a portfolio, and data drift
 detection (PSI + Kolmogorov-Smirnov statistics comparing live market returns
 against each saved portfolio's frozen baseline) are all shipped and running
-in production. Full history in [CHANGELOG.md](CHANGELOG.md).
+in production. The `spo-tools` backend is live on SnapDeploy's free tier at
+https://spo-tools.containers.snapdeploy.app. Full history in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## 🤖 Ask an LLM about this repo
 
@@ -34,6 +36,7 @@ not a heuristic), save it, and get notified if live market data has since
 drifted from what the portfolio was optimised against.
 
 LIVE URL: https://spo-web.com
+BACKEND URL: https://spo-tools.containers.snapdeploy.app
 
 ARCHITECTURE — two independently deployed services, not one monolith:
 - spo-web (this repo): Next.js on Cloudflare Workers (via the OpenNext
@@ -77,9 +80,10 @@ person wants to understand.
 
 ## Free-tier cold starts
 
-`spo-tools` runs on a SnapDeploy **free** container, which sleeps after 15
-minutes without traffic. The next request pays a cold start while the
-container boots:
+`spo-tools` runs on a SnapDeploy **free** container
+([live backend](https://spo-tools.containers.snapdeploy.app)), which sleeps
+after 15 minutes without traffic. The next request pays a cold start while
+the container boots:
 
 | State | `/health` latency |
 |---|---|
@@ -91,6 +95,7 @@ the first action after a quiet period can appear to hang. This is expected
 behaviour on the free tier, not an outage:
 
 - The UI shows an amber **Free-tier cold start** notice (`app/components/ColdStartNotice.tsx`) on the build page and the drift panel, plus a hint under the button while a request is in flight.
+- Requests from `spo-web` to `spo-tools` go through `lib/spo-tools-http.ts`, which detects SnapDeploy's 503 "Container is Sleeping" page, calls SnapDeploy's public wake endpoint, polls `/health`, and retries the original request so the user waits instead of seeing an error.
 - Client timeouts must stay above ~120s, or a legitimate wake-up will look like a failure.
 - Upgrading `spo-tools` to SnapDeploy's Always-On plan removes the sleep entirely; the notice should then be deleted.
 
@@ -106,6 +111,7 @@ which do not sleep.
 | Ownership scoping (user A can't read/delete/list user B's data) | Tests assert on the actual SQL sent, not just app-level behaviour |
 | Market data fetching | Migrated from direct Yahoo Finance calls to `spo-tools`'s `/returns` endpoint after production 429s, see [CHANGELOG](CHANGELOG.md) |
 | Per-account rate limiting | One `/optimize` call/hour/user, enforced via D1, friendly error message on limit |
+| Backend hosting | `spo-tools` live on SnapDeploy free tier; `/health`, `/docs`, and `/returns` verified against the deployed service |
 
 ## The core loop
 
@@ -199,9 +205,11 @@ not just application-level behaviour.
 
 ## Version history
 
-Full changelog: [CHANGELOG.md](CHANGELOG.md). Latest: **v0.2.0**, data
-drift detection, market-data fetching migrated to `spo-tools` (fixed
+Full changelog: [CHANGELOG.md](CHANGELOG.md). Latest release: **v0.2.0**,
+data drift detection, market-data fetching migrated to `spo-tools` (fixed
 production Yahoo rate-limit failures), per-account rate limiting.
+Unreleased: free-tier cold-start notice and migration of `spo-tools` to
+SnapDeploy (~90s wake after 15 minutes idle).
 
 ## Contributors
 

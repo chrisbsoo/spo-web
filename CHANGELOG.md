@@ -16,6 +16,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), versioning foll
   `https://spo-tools.containers.snapdeploy.app`, and cold-start warnings were
   updated from ~50s to ~90s to match SnapDeploy's wake time.
 
+### Fixed
+- Server-side requests to `spo-tools` now explicitly wake a sleeping SnapDeploy
+  container via its public wake endpoint, poll `/health`, and retry, instead
+  of surfacing SnapDeploy's 503 "Container is Sleeping" page as an error.
+
 ## [0.2.0] - 2026-08-31
 
 ### Added
