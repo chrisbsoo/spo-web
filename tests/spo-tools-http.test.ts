@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchSpoTools } from "../lib/spo-tools-http";
+import { fetchSpoTools, getSpoToolsStatus } from "../lib/spo-tools-http";
 
 const BASE_URL = "https://spo-tools.containers.snapdeploy.app";
 
@@ -54,6 +54,32 @@ describe("fetchSpoTools", () => {
       `${BASE_URL}/health`,
       `${BASE_URL}/optimize`,
     ]);
+  });
+
+  it("reports awake when spo-tools /health responds 200", async () => {
+    vi.stubEnv("SPO_TOOLS_URL", BASE_URL);
+
+    const fetchMock = vi.fn<typeof fetch>();
+    fetchMock.mockResolvedValueOnce(new Response('{"status":"ok"}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getSpoToolsStatus()).resolves.toBe("awake");
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${BASE_URL}/health`,
+      expect.objectContaining({ method: "GET", cache: "no-store" }),
+    );
+  });
+
+  it("reports waking when /health is unavailable or returns a wake page", async () => {
+    vi.stubEnv("SPO_TOOLS_URL", BASE_URL);
+
+    const fetchMock = vi.fn<typeof fetch>();
+    fetchMock.mockResolvedValueOnce(wakePage());
+    fetchMock.mockRejectedValueOnce(new Error("network down"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getSpoToolsStatus()).resolves.toBe("waking");
+    await expect(getSpoToolsStatus()).resolves.toBe("waking");
   });
 
   it("returns a non-wake 503 immediately without calling the wake API", async () => {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ColdStartNotice } from "../../components/ColdStartNotice";
+import { RequestTimer } from "../../components/RequestTimer";
 
 type DriftStatus = "stable" | "warning" | "drift";
 
@@ -89,6 +90,8 @@ export function DriftCheck({
       </div>
 
       <ColdStartNotice />
+
+      {checking && <RequestTimer label="Checking drift" />}
 
       {error && (
         <p className="text-sm text-danger">

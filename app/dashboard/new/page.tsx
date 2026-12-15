@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppHeader } from "../../components/AppHeader";
 import { ColdStartNotice } from "../../components/ColdStartNotice";
+import { RequestTimer } from "../../components/RequestTimer";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 interface AssetWeight {
@@ -217,12 +218,7 @@ export default function NewPortfolioPage() {
             {loading ? "Running…" : "Run optimisation"}
           </button>
 
-          {loading && (
-            <p className="text-center text-xs text-muted">
-              Still waiting? The backend may be waking from sleep — a first run
-              after an idle period can take up to ~90s.
-            </p>
-          )}
+          {loading && <RequestTimer label="Optimising" />}
         </div>
 
         {error && (
