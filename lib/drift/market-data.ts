@@ -1,3 +1,5 @@
+import { fetchSpoTools } from "../spo-tools-http";
+
 export interface MarketPricePoint {
   date: string;
   adjustedClose: number;
@@ -224,12 +226,7 @@ export async function fetchAlignedReturnsForTickers(
     throw new Error("Tickers must be unique.");
   }
 
-  const baseUrl = process.env.SPO_TOOLS_URL;
-  if (!baseUrl) {
-    throw new Error("SPO_TOOLS_URL environment variable is not set");
-  }
-
-  const response = await fetch(`${baseUrl}/returns`, {
+  const response = await fetchSpoTools("/returns", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ tickers: normalizedTickers, start: startDate, end: endDate }),

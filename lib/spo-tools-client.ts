@@ -1,3 +1,4 @@
+import { fetchSpoTools } from "./spo-tools-http";
 import type { OptimizeRequestInput } from "./validation";
 
 export interface AssetWeight {
@@ -33,12 +34,7 @@ export class SpoToolsError extends Error {
  * to live if they're ever needed.
  */
 export async function optimize(input: OptimizeRequestInput): Promise<OptimizeResult> {
-  const baseUrl = process.env.SPO_TOOLS_URL;
-  if (!baseUrl) {
-    throw new Error("SPO_TOOLS_URL environment variable is not set");
-  }
-
-  const response = await fetch(`${baseUrl}/optimize`, {
+  const response = await fetchSpoTools("/optimize", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
