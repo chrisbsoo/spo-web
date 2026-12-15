@@ -40,7 +40,7 @@ ARCHITECTURE — two independently deployed services, not one monolith:
   adapter), Clerk for auth, Cloudflare D1 for storage. Handles the UI,
   user accounts, saved portfolios, and drift detection.
 - spo-tools (github.com/chrisbsoo/spo-tools): a separate Python/FastAPI
-  service on Render. Does the actual numerical work — four variance-
+  service on SnapDeploy. Does the actual numerical work — four variance-
   reduced stochastic gradient optimisers (SPGD, Prox-SVRG, Prox-SARAH,
   Prox-STORM), each with a proven convergence guarantee from an
   undergraduate dissertation — plus a /returns endpoint that fetches and
@@ -58,7 +58,7 @@ behaviour.
 
 STACK: TypeScript, Next.js (App Router), Cloudflare Workers, D1 (SQLite at
 the edge), Clerk, Vitest — on this side. Python, FastAPI, NumPy, Prometheus,
-pytest, Render — on spo-tools.
+pytest, SnapDeploy — on spo-tools.
 
 TESTED AND DEPLOYED, NOT JUST WRITTEN: both services have CI/CD (GitHub
 Actions) gating every deploy on lint/typecheck/test passing first. Combined
@@ -77,21 +77,22 @@ person wants to understand.
 
 ## Free-tier cold starts
 
-`spo-tools` runs on a Render **free** instance, which sleeps after 15 minutes
-without traffic. The next request pays a cold start while the container boots:
+`spo-tools` runs on a SnapDeploy **free** container, which sleeps after 15
+minutes without traffic. The next request pays a cold start while the
+container boots:
 
-| State | `/health` latency (measured) |
+| State | `/health` latency |
 |---|---|
-| Waking from idle | **~22s** (Render's documented worst case is ~50s) |
-| Already warm | **0.8s** |
+| Waking from idle | **~60–90s** (SnapDeploy's documented wake time) |
+| Already warm | **~0.4s** (measured) |
 
 Because `spo-web` proxies `/optimize` and the drift check through that service,
 the first action after a quiet period can appear to hang. This is expected
 behaviour on the free tier, not an outage:
 
 - The UI shows an amber **Free-tier cold start** notice (`app/components/ColdStartNotice.tsx`) on the build page and the drift panel, plus a hint under the button while a request is in flight.
-- Client timeouts must stay above ~60s, or a legitimate wake-up will look like a failure.
-- Upgrading `spo-tools` to Render's `starter` plan removes the sleep entirely; the notice should then be deleted.
+- Client timeouts must stay above ~120s, or a legitimate wake-up will look like a failure.
+- Upgrading `spo-tools` to SnapDeploy's Always-On plan removes the sleep entirely; the notice should then be deleted.
 
 Note that `spo-web` itself is not affected — it deploys to Cloudflare Workers,
 which do not sleep.

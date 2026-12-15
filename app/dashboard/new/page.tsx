@@ -220,7 +220,7 @@ export default function NewPortfolioPage() {
           {loading && (
             <p className="text-center text-xs text-muted">
               Still waiting? The backend may be waking from sleep — a first run
-              after an idle period can take up to ~50s.
+              after an idle period can take up to ~90s.
             </p>
           )}
         </div>
