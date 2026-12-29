@@ -169,31 +169,33 @@ in `app/`, gateway logic (auth, D1, proxying to `spo-tools`) in `app/api/*`, arc
 
 ## Repository layout (backend)
 
+```text
 app/
-├── page.tsx, layout.tsx        landing page, ClerkProvider + global styles
-├── sign-in/, sign-up/          Clerk auth pages
+├── page.tsx, layout.tsx              # landing page, ClerkProvider + global styles
+├── sign-in/, sign-up/                # Clerk auth pages
 ├── dashboard/
-│   ├── page.tsx                list saved portfolios
-│   ├── new/page.tsx            build + save a new one
-│   └── [id]/page.tsx, DriftCheck.tsx  view a portfolio + run a drift check
+│   ├── page.tsx                      # list saved portfolios
+│   ├── new/page.tsx                  # build + save a new one
+│   └── [id]/page.tsx, DriftCheck.tsx # view a portfolio + run a drift check
 └── api/
-    ├── optimize/route.ts       proxies to spo-tools, rate-limited per account
-    ├── portfolios/route.ts     list/save, scoped to the logged-in user
-    ├── portfolios/[id]/route.ts        get/delete one, ownership-checked
-    └── portfolios/[id]/drift/route.ts  compares live data against the saved baseline
+    ├── optimize/route.ts             # proxies to spo-tools, rate-limited per account
+    ├── portfolios/route.ts           # list/save, scoped to the logged-in user
+    ├── portfolios/[id]/route.ts      # get/delete one, ownership-checked
+    └── portfolios/[id]/drift/route.ts # compares live data against the saved baseline
 
 lib/
-├── db/                         PortfolioRepository, DriftBaselineRepository, OptimizeUsageRepository
-│                                 — memory (dev/test) + D1 (production) implementations of each
-├── drift/                      statistics.ts (PSI, KS test), market-data.ts (calls spo-tools/returns), service.ts
+├── db/                               # PortfolioRepository, DriftBaselineRepository, OptimizeUsageRepository
+│                                     # memory (dev/test) + D1 (production) implementations of each
+├── drift/                            # statistics.ts (PSI, KS test), market-data.ts (calls spo-tools/returns)
+├── service.ts
 ├── validation.ts
 └── spo-tools-client.ts
 
-proxy.ts          Clerk auth gate
-schema.sql         D1 schema: portfolios, drift_baselines, optimize_usage
-wrangler.jsonc      Cloudflare deploy config
-tests/              ownership scoping, D1 query scoping, validation, drift math, market-data client
-
+proxy.ts                              # Clerk auth gate
+schema.sql                            # D1 schema: portfolios, drift_baselines, optimize_usage
+wrangler.jsonc                        # Cloudflare deploy config
+tests/                                # ownership scoping, D1 query scoping, validation, drift math, market-data client
+```
 
 ## Ownership Scoping Pattern
 
